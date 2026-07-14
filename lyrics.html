@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram Lyrics Comment Helper</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+    background:#121212;
+    color:white;
+    padding:30px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+textarea{
+    width:100%;
+    height:250px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    padding:15px;
+    font-size:18px;
+    resize:vertical;
+    margin-bottom:20px;
+}
+
+.buttons{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+button{
+    background:#1db954;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#17a74a;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:20px;
+    border-radius:8px;
+    border:none;
+    font-size:16px;
+}
+
+.line{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#1f1f1f;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    gap:20px;
+}
+
+.text{
+    flex:1;
+    word-break:break-word;
+    font-size:18px;
+}
+
+.copyBtn{
+    background:#2196f3;
+}
+
+.copyBtn:hover{
+    background:#1976d2;
+}
+
+.copied{
+    background:#4caf50!important;
+}
+
+.line.completed{
+    background:#1b5e20;
+    border-left:6px solid #4caf50;
+    transition:0.3s;
+}
+
+.line.completed .text{
+    color:#d7ffd9;
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎵 Instagram Lyrics Comment Helper</h1>
+
+<textarea id="lyrics" placeholder="Paste complete lyrics here..."></textarea>
+
+<div class="buttons">
+
+<label style="display:flex;align-items:center;color:white;font-weight:bold;">
+Lines per Copy :
+&nbsp;
+<select id="linesPerCopy"
+style="padding:8px;border-radius:6px;font-size:16px;">
+
+<option value="1" selected>1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+
+</select>
+</label>
+
+
+
+<button onclick="generate()">Generate Lines</button>
+<button onclick="copyAll()">Copy All</button>
+<button onclick="clearAll()">Clear</button>
+
+<h3 id="groupCount" style="margin-bottom:15px;color:#1db954;">
+    Copy Groups : 0
+</h3>
+</div>
+
+<input
+type="text"
+placeholder="Search lyric..."
+id="search"
+onkeyup="filterLines()">
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+function generate(){
+
+let lyrics=document.getElementById("lyrics").value;
+
+let lines=lyrics
+.split(/\r?\n/)
+.map(x=>x.trim())
+.filter(x=>x!="");
+
+let groupSize=parseInt(document.getElementById("linesPerCopy").value);
+
+let totalGroups = Math.ceil(lines.length / groupSize);
+
+let output=document.getElementById("output");
+
+output.innerHTML="";
+document.getElementById("groupCount").innerHTML =
+"Copy Groups : " + totalGroups;
+
+
+for(let i=0;i<lines.length;i+=groupSize){
+
+    let chunk=lines.slice(i,i+groupSize).join("\n");
+
+    let row=document.createElement("div");
+
+    row.className="line";
+
+    row.innerHTML=`
+<div class="text">
+<span class="status">⬜</span>
+${chunk.replace(/\n/g,"<br>")}
+</div>
+
+<button class="copyBtn"
+onclick="copyLine(this,\`${chunk.replace(/`/g,"\\`")}\`)">
+
+Copy
+
+</button>
+`;
+
+    output.appendChild(row);
+
+}
+
+}function copyLine(btn,text){
+
+    navigator.clipboard.writeText(text);
+
+    btn.innerHTML="✓ Copied";
+
+    btn.classList.add("copied");
+
+    // Mark the whole row as completed
+    const row = btn.closest(".line");
+    row.classList.add("completed");
+
+    setTimeout(()=>{
+
+        btn.innerHTML="✓ Copied";
+
+    },500);
+
+}
+function copyAll(){
+
+navigator.clipboard.writeText(document.getElementById("lyrics").value);
+
+alert("Complete lyrics copied.");
+
+}
+
+function clearAll(){
+
+document.getElementById("lyrics").value="";
+document.getElementById("output").innerHTML="";
+document.getElementById("search").value="";
+
+}
+
+function filterLines(){
+
+let search=document.getElementById("search").value.toLowerCase();
+
+let rows=document.querySelectorAll(".line");
+
+rows.forEach(r=>{
+
+let txt=r.innerText.toLowerCase();
+
+r.style.display=txt.includes(search)?"flex":"none";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
